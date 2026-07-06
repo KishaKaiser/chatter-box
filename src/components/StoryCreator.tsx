@@ -560,6 +560,7 @@ Return only the chapter content as plain text, no JSON formatting.`
   if (!open) return null
 
   return (
+    <>
     <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Header */}
       <header className="border-b px-6 py-3 flex items-center justify-between shrink-0">
@@ -1239,5 +1240,6 @@ Return only the chapter content as plain text, no JSON formatting.`
         onClose={() => setTemplateEditorOpen(false)}
         onSelectTemplate={handleSelectCustomTemplate}
       />
+    </>
   )
 }
