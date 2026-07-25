@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { PaperPlaneRight } from "@phosphor-icons/react"
 import { v4 as uuidv4 } from "uuid"
-import { getToken, api, ChatMessage as ApiMessage } from "@/lib/api"
+import { AUTH_EXPIRED_EVENT, getToken, api, ChatMessage as ApiMessage } from "@/lib/api"
 import chatterBoxIcon from "@/assets/images/mouthicon.png"
 
 function App() {
@@ -33,10 +33,10 @@ function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, isTyping])
 
-  // Restore user from token on mount
+  // Restore and validate the saved session on mount.
   useEffect(() => {
     const token = getToken()
-    if (token && !currentUser) {
+    if (token) {
       api.user.me().then(u => {
         setCurrentUser({
           id: u.id,
@@ -49,9 +49,18 @@ function App() {
           personalityPreset: u.personalityPreset,
           createdAt: new Date(u.createdAt).getTime(),
         })
-      }).catch(() => {})
+      }).catch(() => setCurrentUser(null))
+    } else if (currentUser) {
+      setCurrentUser(null)
     }
   }, [])
+
+  // Any authenticated request can discover that the session expired.
+  useEffect(() => {
+    const handleAuthExpired = () => setCurrentUser(null)
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+  }, [setCurrentUser])
 
   // Thread management
   const handleThreadCreate = (title: string) => {
@@ -160,10 +169,18 @@ function App() {
         timestamp: Date.now(),
       })
     } catch (err) {
+      const sessionExpired = err instanceof Error && (
+        err.message === "Invalid or expired token" ||
+        err.message === "Missing or invalid Authorization header"
+      )
       addMessage(threadId, {
         id: uuidv4(),
         role: "bot",
-        content: err instanceof Error ? `Error: ${err.message}` : "Something went wrong. Please try again.",
+        content: sessionExpired
+          ? "Your session expired. Please log in again to continue."
+          : err instanceof Error
+            ? `Error: ${err.message}`
+            : "Something went wrong. Please try again.",
         timestamp: Date.now(),
       })
     } finally {
