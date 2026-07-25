@@ -8,6 +8,7 @@
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ""
 
 const TOKEN_KEY = "chatterbox_token"
+export const AUTH_EXPIRED_EVENT = "chatterbox:auth-expired"
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
@@ -42,6 +43,10 @@ async function request<T>(
       if (body.error) message = body.error
     } catch {
       // ignore parse error
+    }
+    if (res.status === 401 && token) {
+      removeToken()
+      window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT))
     }
     throw new Error(message)
   }
