@@ -13,11 +13,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { PaperPlaneRight } from "@phosphor-icons/react"
 import { v4 as uuidv4 } from "uuid"
 import { getToken, api, ChatMessage as ApiMessage } from "@/lib/api"
+import chatterBoxIcon from "@/assets/images/mouthicon.png"
 
 function App() {
   const [currentUser, setCurrentUser] = useLocalStorage<UserAccountType | null>("chatterbox_user", null)
   const [threads, setThreads] = useLocalStorage<ConversationThread[]>("chatterbox_threads", [])
-  const [currentThreadId, setCurrentThreadId] = useLocalStorage<string>("chatterbox_current_thread", "")
+  // Start each visit in a fresh chat while preserving saved conversation history.
+  const [currentThreadId, setCurrentThreadId] = useState("")
   const [allMessages, setAllMessages] = useLocalStorage<Record<string, Message[]>>("chatterbox_messages", {})
   const [knowledgeFiles, setKnowledgeFiles] = useLocalStorage<KnowledgeFile[]>("chatterbox_knowledge", [])
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -197,7 +199,14 @@ function App() {
             onBulkArchive={handleBulkArchive}
             onBulkUnarchive={handleBulkUnarchive}
           />
-          <span className="font-semibold text-lg">{chatbotName}</span>
+          <div className="flex items-center gap-2" aria-label="ChatterBox">
+            <img
+              src={chatterBoxIcon}
+              alt=""
+              className="h-8 w-8 rounded-full object-cover"
+            />
+            <span className="font-semibold text-lg">ChatterBox</span>
+          </div>
         </div>
         <UserAccount
           currentUser={currentUser}
