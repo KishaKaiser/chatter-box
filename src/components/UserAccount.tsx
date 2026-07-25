@@ -78,8 +78,8 @@ export function UserAccount({ currentUser, onLogin, onLogout, onOpenSettings, we
       toast.success(`Welcome back, ${user.username}!`)
       setOpen(false)
       resetForm()
-    } catch {
-      toast.error("Could not connect to server")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not connect to server")
     }
   }
 
@@ -119,8 +119,8 @@ export function UserAccount({ currentUser, onLogin, onLogout, onOpenSettings, we
       toast.success(`Account created! Welcome, ${user.username}!`)
       setOpen(false)
       resetForm()
-    } catch {
-      toast.error("Could not connect to server")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not connect to server")
     }
   }
 

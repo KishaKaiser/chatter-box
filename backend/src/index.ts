@@ -8,6 +8,10 @@ import chatRoutes from "./routes/chat"
 const app = express()
 const PORT = Number(process.env.PORT) || 4000
 
+// The deployed API sits behind nginx. Trust its forwarded client IP so the
+// rate limiter does not put every visitor into one shared bucket.
+app.set("trust proxy", 1)
+
 // CORS – allow configured frontend origin(s)
 const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:5173")
   .split(",")
